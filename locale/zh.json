@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "小程序提审自查",
+    "description": "小程序提交审核前先查一遍：哪些隐私接口需要声明、requiredPrivateInfos 缺项、静默失败点、包体积与未引用资源。新增 miniapp_privacy_scan、miniapp_asset_audit、miniapp_release_check 三个工具。"
+  }
+}

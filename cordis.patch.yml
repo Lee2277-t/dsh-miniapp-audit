@@ -1,0 +1,7 @@
+# dsh-miniapp-audit bundle patch: mounts the plugin into the host profile.
+- insert:
+    - id: miniapp-audit
+      name: 'dsh-miniapp-audit'
+      config:
+        maxFindings: 60
+        packageLimitMB: 2

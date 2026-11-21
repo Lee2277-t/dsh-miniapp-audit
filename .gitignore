@@ -1,0 +1,4 @@
+node_modules/
+*.log
+_test.log
+test-local.mjs

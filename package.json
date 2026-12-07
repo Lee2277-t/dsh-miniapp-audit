@@ -1,6 +1,6 @@
 {
   "name": "dsh-miniapp-audit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "WeChat mini program pre-submission audit: privacy API usage that must be declared, requiredPrivateInfos gaps, silent failure points, package weight and unreferenced assets.",
   "type": "module",
   "main": "index.js",
@@ -9,7 +9,8 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
+  "files": ["index.js", "lib", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
+  "scripts": { "test": "node tests/asset-refs.test.mjs" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
   "dependencies": { "@deepseek-ai/schemastery": "^3.18.1" },
   "peerDependencies": { "@deepseek-ai/dsh-tools": ">=0.1.0-rc.7" },

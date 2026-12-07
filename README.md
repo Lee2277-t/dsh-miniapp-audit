@@ -91,14 +91,15 @@ wx.showActionSheet({
   ✅ 余量 845.6 KB
 ## 最大的 10 个
     1.17 MB  assets/images/hero-banner.png
-## 未见引用（5 个，1.17 MB）
+## 未见引用（1 个，1.17 MB）
     1.17 MB  assets/images/hero-banner.png
     …
 ```
 
-原则是**宁可多留，绝不误删**。动态拼接的引用（`{{icon}}--{{tone}}.svg`、`'prefix' + name`）
-会尝试按前缀保守保留；但当前版本对带连字符/引号拼接的写法的识别有限，报告里说的是
-「没在源码文本里找到名字」，不是「可以删」。这是已知误报，见
+原则是**宁可多留，绝不误删**。能从源码截出前缀的动态引用会保守保留，例如
+`badge-{{item.level}}.png`、`'prefix-' + name`、`` `icon-${tone}.png` ``；
+截不出前缀的写法（`{{icon}}--{{tone}}.svg`、`name + '-active.png'`）仍按「未见引用」
+报告。报告里说的是「没在源码文本里找到名字」，不是「可以删」。边界见
 [docs/checks.md 的「坑 2」](docs/checks.md#坑-2未见引用不等于可以删--动态拼接引用)。
 
 ### `miniapp_release_check`
@@ -129,6 +130,8 @@ wx.showActionSheet({
 - 全部是**静态文本扫描**：不执行 JS、不跑小程序、不访问微信后台；
 - 隐私映射的 21 类是**历史整理**，规则一年改几次，以后台提示和官方文档为准；
 - 正则命中一律只是**线索**，报告里每一处都带文件与行号，方便你逐条核对。
+
+动态引用前缀提取的行为测试：`node tests/asset-refs.test.mjs`（CI 每次 push 都会跑）。
 
 ## English
 

@@ -12,6 +12,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import Schema from '@deepseek-ai/schemastery'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { ASSET_EXT, SRC_EXT, collectReferences, isAssetReferenced } from './lib/asset-refs.js'
 
 export const name = 'miniapp-audit'
 export const inject = ['tools']
@@ -58,9 +59,6 @@ const MUTEX_PAIRS = [['getLocation', 'getFuzzyLocation']]
 const BENIGN_SILENT = ['showModal', 'showActionSheet', 'vibrateShort', 'vibrateLong', 'makePhoneCall', 'hideLoading', 'hideToast', 'stopPullDownRefresh', 'setNavigationBarColor']
 const SILENT_LOOKBACK = 40
 const SILENT_RE = /fail\s*:\s*(?:\(\s*\)\s*=>\s*\{\s*\}|function\s*\(\s*\)\s*\{\s*\})/
-
-const ASSET_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg', '.ico', '.mp3', '.wav', '.m4a', '.aac', '.mp4'])
-const SRC_EXT = new Set(['.js', '.wxml', '.wxss', '.wxs', '.json', '.ts'])
 
 const SKIP_DIRS = new Set(['node_modules', 'miniprogram_npm', '.git', '_trash', 'dist', '.idea'])
 
@@ -308,32 +306,18 @@ function assetScan(root, files, config) {
     byExt.set(ext, (byExt.get(ext) ?? 0) + a.size)
   }
 
-  // 引用对账：在源码里找出现过的资源文件名或相对路径。
-  // 保守原则：只要某个资源名的前缀在动态表达式里出现过，就当它被用到。
-  const referenced = new Set()
-  const dynamicPrefixes = new Set()
+  // 引用对账：在源码里找出现过的资源文件名，再按动态前缀保守保留。
+  // 前缀提取规则见 lib/asset-refs.js：模板占位 / 字符串拼接 / 模板字符串。
   const assetNames = new Set(assets.map((a) => path.basename(a.path)))
-
-  for (const f of sources) {
-    const text = readText(f.path)
-    if (text === null) continue
-    for (const name of assetNames) {
-      if (text.includes(name)) referenced.add(name)
+  // 逐份读取源码，避免把所有文件同时留在内存里
+  function* sourceTexts() {
+    for (const f of sources) {
+      const text = readText(f.path)
+      if (text !== null) yield text
     }
-    // 模板里的半动态写法：{{prefix}}{{suffix}}.png / {{icon}}--{{tone}}.svg
-    for (const m of text.matchAll(/\{\{\s*([^}]+?)\s*\}\}\s*[-.\w]*\{\{/g)) void m
-    for (const m of text.matchAll(/([A-Za-z0-9_-]{2,})-?\{\{/g)) dynamicPrefixes.add(m[1] + '-')
-    for (const m of text.matchAll(/'([A-Za-z0-9_-]{2,})\s*\+/g)) dynamicPrefixes.add(m[1])
   }
-
-  const unused = assets.filter((a) => {
-    const base = path.basename(a.path)
-    if (referenced.has(base)) return false
-    for (const p of dynamicPrefixes) {
-      if (base.startsWith(p)) return false
-    }
-    return true
-  })
+  const { referenced, dynamicPrefixes } = collectReferences({ assetBasenames: assetNames, sourceTexts: sourceTexts() })
+  const unused = assets.filter((a) => !isAssetReferenced(path.basename(a.path), referenced, dynamicPrefixes))
 
   const large = [...assets].sort((a, b) => b.size - a.size).slice(0, 10)
   const overBudget = total > limitMB * 1024 * 1024

@@ -95,11 +95,7 @@ miniapp_asset_audit <repo>/examples/miniapp-demo
       136 B  assets/icons/home.png
       136 B  assets/icons/icon-success.png
 
-## 未见引用（5 个，1.17 MB）
-      199 B  assets/badges/badge-gold.png
-      200 B  assets/badges/badge-silver.png
-      136 B  assets/icons/icon-success.png
-      136 B  assets/icons/icon-warning.png
+## 未见引用（1 个，1.17 MB）
     1.17 MB  assets/images/hero-banner.png
 
   ⚠ 这些只是「没在源码文本里找到名字」。删之前先确认：
@@ -124,7 +120,7 @@ miniapp_release_check <repo>/examples/miniapp-demo
   5 类接口命中 · 6 处静默失败 · 声明 0 项
 
 ## 资源
-  12 个 · 1.17 MB · 未见引用 5 个（1.17 MB）
+  12 个 · 1.17 MB · 未见引用 1 个（1.17 MB）
 
 ## 工具查不到的部分
   · 后台「用户隐私保护指引」是否与服务内容一致
@@ -145,9 +141,10 @@ miniapp_release_check <repo>/examples/miniapp-demo
 4. **静默失败看 `需检查` 那几行**：示例里 `showActionSheet` / `showModal` 的失败属于用户
    主动取消，被判为「疑似合理静默」；`getLocation`、`request`、`getUserProfile`、
    `saveImageToPhotosAlbum` 四处失败没有错误反馈，需要补 `showToast` / `console.error`。
-5. **未见引用不等于可以删**：`badge-*.png` 是 `badge-{{item.level}}.png` 动态拼接的，
-   属于已知误报（见 [checks.md](checks.md) 的「坑 2」）；`hero-banner.png` 这类大图
-   先确认设计稿/活动页是否已经下线，再决定删除或换 WebP。
+5. **未见引用不等于可以删**：`badge-*.png` 由 `badge-{{item.level}}.png` 动态拼接引用，
+   现在能正确截出 `badge-` 前缀、归为已引用（`icon-*.png` 同理）；真正没被引用的是
+   `hero-banner.png` 这张 1.17 MB 设计稿，先确认设计稿/活动页是否已经下线，
+   再决定删除或换 WebP。动态前缀的覆盖边界见 [checks.md](checks.md) 的「坑 2」。
 6. **工具查不到的部分别跳过**：后台隐私指引、接口开通、真机授权弹窗、类目资质，
    都不在任何静态扫描的覆盖范围内。
 

@@ -1,0 +1,14 @@
+page {
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 28rpx;
+}
+
+.page {
+  padding: 24rpx;
+}
+
+.hero {
+  width: 100%;
+  border-radius: 16rpx;
+}

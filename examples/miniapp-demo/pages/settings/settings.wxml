@@ -1,0 +1,3 @@
+<view class="page">
+  <button bindtap="clearCache">清理缓存</button>
+</view>

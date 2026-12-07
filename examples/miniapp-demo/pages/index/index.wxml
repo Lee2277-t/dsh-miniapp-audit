@@ -1,0 +1,17 @@
+<view class="page">
+  <image class="hero" src="/assets/images/logo.png" mode="widthFix" />
+  <view>当前位置：{{latitude}}, {{longitude}}</view>
+
+  <view wx:for="{{nearBy}}" wx:key="id" class="store">
+    <image src="/assets/icons/icon-{{item.tone}}.png" class="tag-icon" />
+    <text>{{item.name}}</text>
+  </view>
+  <view wx:for="{{badges}}" wx:key="level" class="badge">
+    <image src="/assets/badges/badge-{{item.level}}.png" />
+  </view>
+
+  <button open-type="getPhoneNumber" bindgetphonenumber="onGetPhone">手机号快捷登录</button>
+  <button open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">选择头像</button>
+  <button bindtap="copyCoupon">填入优惠码</button>
+  <button bindtap="openFilter">排序</button>
+</view>

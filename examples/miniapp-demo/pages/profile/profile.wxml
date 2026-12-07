@@ -1,0 +1,7 @@
+<view class="page">
+  <image src="{{avatarUrl}}" class="avatar" />
+  <view>{{nickName || '未登录'}}</view>
+  <button bindtap="login">获取昵称头像</button>
+  <button bindtap="savePoster">保存海报到相册</button>
+  <button bindtap="openContract">用户协议</button>
+</view>

@@ -1,0 +1,16 @@
+.store {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+}
+
+.tag-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 12rpx;
+}
+
+.badge image {
+  width: 80rpx;
+  height: 80rpx;
+}

@@ -1,0 +1,3 @@
+<view class="page">
+  <view wx:for="{{topics}}" wx:key="id">{{item.title}}</view>
+</view>

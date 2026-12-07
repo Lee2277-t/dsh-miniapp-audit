@@ -1,0 +1,10 @@
+{
+  "appid": "wx0000000000000000",
+  "projectname": "dsh-miniapp-audit-demo",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "minified": true
+  },
+  "compileType": "miniprogram"
+}

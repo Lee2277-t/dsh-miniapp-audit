@@ -1,6 +1,32 @@
 # dsh-miniapp-audit
 
-微信小程序提交审核之前，先把能机器查的部分查一遍。
+[![ci](https://github.com/Lee2277-t/dsh-miniapp-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/Lee2277-t/dsh-miniapp-audit/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+微信小程序提交审核之前，先把能机器查的部分查一遍：隐私接口与后台声明是否对得上、
+`requiredPrivateInfos` 是否漏项、有没有静默失败点、包体积和未引用资源是否超标。
+
+**[样例报告](docs/sample-report.md)**：自带 demo 的真实扫描输出（NEEDS-WORK 一份） ｜
+**[检查项与已知误报](docs/checks.md)**：每条规则的依据、误报边界、覆盖程度 ｜
+**[30 秒上手](#30-秒上手)**
+
+## 30 秒上手
+
+```bash
+# 1. 装进当前 DSH profile
+dsh plugin add github:Lee2277-t/dsh-miniapp-audit
+```
+
+```text
+# 2. 提审前先把三个工具跑一遍（path 指向含 app.json 的那一层）
+miniapp_release_check({ path: "D:/work/my-miniapp" })
+miniapp_privacy_scan({ path: "D:/work/my-miniapp" })   # 逐条隐私线索
+miniapp_asset_audit({ path: "D:/work/my-miniapp" })    # 体积与引用对账
+```
+
+`miniapp_release_check` 先给结论和问题清单；另外两个工具给文件与行号级别的明细。
+仓库里有一份可扫描的演示工程（[`examples/miniapp-demo`](examples/miniapp-demo)），
+它的完整输出就是 [docs/sample-report.md](docs/sample-report.md)。
 
 ## 为什么
 
@@ -17,25 +43,33 @@
 
 扫隐私接口调用，逐条给文件与行号：
 
-```
-## 1. 历史映射命中的待核对项（4 类）
+```text
+## 1. 历史映射命中的待核对项（5 类）
 [1] 收集你的位置信息  (1 处)
-      pages/index/index.js:3  →  wx.getLocation
-[2] 收集你的手机号  (1 处)
-      pages/index/index.wxml:3  →  open-type="getPhoneNumber"
-[4] 读取你的剪切板  (1 处)
-      utils/clip.js:2  →  wx.getClipboardData
+      pages/index/index.js:16  →  wx.getLocation
+[2] 读取你的剪切板  (3 处)
+      pages/index/index.js:35  →  wx.getClipboardData
+      …
+[3] 收集你的手机号  (1 处)
+      pages/index/index.wxml:13  →  open-type="getPhoneNumber"
+[4] 收集你的昵称、头像  (2 处)
+      pages/index/index.wxml:14  →  open-type="chooseAvatar"
+      …
+[5] 使用你的相册(仅写入)权限  (1 处)
+      pages/profile/profile.js:20  →  wx.saveImageToPhotosAlbum
 
 ## 2. requiredPrivateInfos 校验
   待核对：发现 wx.getLocation 直接调用，app.json 未列出该项
 
-## 3. 静默失败点 fail: () => {}（4 处）
-  ! pages/index/index.js:6  ⚠ 需检查  ← fail: () => {}
-  · pages/index/index.js:16  （疑似合理静默：附近 showModal，向上 2 行）
+## 3. 静默失败点 fail: () => {}（6 处）
+  ! pages/index/index.js:22  ⚠ 需检查  ← fail: () => {},
+  · pages/index/index.js:51  （疑似合理静默：附近 showActionSheet，向上 5 行）
+  …
 ```
 
 覆盖 21 类：昵称头像、位置、地址、发票、步数、手机号、车牌、照片视频、文件、
 麦克风、摄像头、蓝牙、相册、通讯录、日历、四类传感器、剪切板。
+完整节选见 [docs/sample-report.md](docs/sample-report.md#1-miniapp_privacy_scan)。
 
 **静默失败那一节是重点。** `fail: () => {}` 让用户在失败时看到的是「点了没反应」。
 但并不是所有静默都该报——`wx.showModal` 用户主动取消是正常的。
@@ -48,33 +82,36 @@ wx.showActionSheet({
 })
 ```
 
-只看「最近」或只看缩进层级都会判错。
+只看「最近」或只看缩进层级都会判错，细节见 [docs/checks.md 的「坑 1」](docs/checks.md#坑-1静默失败的-fail-到底属于谁)。
 
 ### `miniapp_asset_audit`
 
-```
+```text
 ## 预算（2 MB / 单个分包）
-  ✅ 余量 843.8 KB
+  ✅ 余量 845.6 KB
 ## 最大的 10 个
-    1.17 MB  assets/icons/hero-banner.png
-## 未见引用（2 个，1.18 MB）
-    1.17 MB  assets/icons/hero-banner.png
+    1.17 MB  assets/images/hero-banner.png
+## 未见引用（5 个，1.17 MB）
+    1.17 MB  assets/images/hero-banner.png
+    …
 ```
 
 原则是**宁可多留，绝不误删**。动态拼接的引用（`{{icon}}--{{tone}}.svg`、`'prefix' + name`）
-会按前缀保守保留，报告里说的是「没在源码文本里找到名字」，不是「可以删」。
+会尝试按前缀保守保留；但当前版本对带连字符/引号拼接的写法的识别有限，报告里说的是
+「没在源码文本里找到名字」，不是「可以删」。这是已知误报，见
+[docs/checks.md 的「坑 2」](docs/checks.md#坑-2未见引用不等于可以删--动态拼接引用)。
 
 ### `miniapp_release_check`
 
 把上面两项合成一份提审前报告，外加基础配置检查：
 
-```
+```text
 ## 自动检查
-  ✗ tabBar 图标缺失：assets/icons/missing.png
+  ✗ tabBar 图标缺失：assets/icons/orders.png（iconPath）, …
   ✗ tabBar 有 6 项，微信上限是 5
   ✗ app.json 未设置 __usePrivacyCheck__
   ✗ requiredPrivateInfos 可能缺 getLocation
-  ✗ 3 处静默失败没有错误反馈
+  ✗ 4 处静默失败没有错误反馈
 
 ## 工具查不到的部分
   · 后台「用户隐私保护指引」是否与服务内容一致
@@ -84,9 +121,31 @@ wx.showActionSheet({
 
 最后那一节是刻意留的。工具只负责把要核对的地方摆出来，不能替你下合规结论。
 
+## 检查项与误报边界
+
+十条规则各自查什么、依据哪份官方文档、哪里会误报/漏报、覆盖到什么程度，
+整理在 [docs/checks.md](docs/checks.md)。这里只强调三点：
+
+- 全部是**静态文本扫描**：不执行 JS、不跑小程序、不访问微信后台；
+- 隐私映射的 21 类是**历史整理**，规则一年改几次，以后台提示和官方文档为准；
+- 正则命中一律只是**线索**，报告里每一处都带文件与行号，方便你逐条核对。
+
+## English
+
+`dsh-miniapp-audit` is a DSH plugin that checks a WeChat mini program before it is
+submitted for review. It maps privacy-API usage (21 categories) to the console's
+user-privacy guideline items, validates `requiredPrivateInfos` and `__usePrivacyCheck__`,
+points out silent `fail: () => {}` handlers, and audits package weight, tabBar config and
+unreferenced assets. Every lead carries a file and line so it can be verified by hand —
+the scan runs locally, never executes the mini program and never replaces the console
+review. A runnable demo and its real report are in
+[`examples/miniapp-demo`](examples/miniapp-demo) and
+[docs/sample-report.md](docs/sample-report.md); the rule table with known false positives
+is [docs/checks.md](docs/checks.md).
+
 ## 安装
 
-```
+```bash
 dsh plugin add github:Lee2277-t/dsh-miniapp-audit
 ```
 

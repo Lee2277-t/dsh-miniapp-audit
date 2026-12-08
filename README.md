@@ -73,7 +73,7 @@ miniapp_asset_audit({ path: "D:/work/my-miniapp" })    # 体积与引用对账
 
 覆盖 21 类：昵称头像、位置、地址、发票、步数、手机号、车牌、照片视频、文件、
 麦克风、摄像头、蓝牙、相册、通讯录、日历、四类传感器、剪切板。
-完整节选见 [docs/sample-report.md](docs/sample-report.md#1-miniapp_privacy_scan)。
+完整节选见 [docs/sample-report.md](docs/sample-report.md) 的第 1 节。
 
 **静默失败那一节是重点。** `fail: () => {}` 让用户在失败时看到的是「点了没反应」。
 但并不是所有静默都该报——`wx.showModal` 用户主动取消是正常的。

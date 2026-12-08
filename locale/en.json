@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Mini program audit",
-    "description": "Before submitting a WeChat mini program: which privacy APIs must be declared, requiredPrivateInfos gaps, silent failures, package weight and unused assets. Adds miniapp_privacy_scan, miniapp_asset_audit and miniapp_release_check."
+    "description": "Before submitting a WeChat mini program: which privacy APIs must be declared, requiredPrivateInfos gaps, the privacy-authorization chain and permission copy, silent failures, main/subpackage weight and unused assets. Adds miniapp_privacy_scan, miniapp_asset_audit and miniapp_release_check."
   }
 }

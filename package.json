@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "dsh-miniapp-audit",
   "version": "1.1.0",
   "description": "WeChat mini program pre-submission audit: privacy API usage that must be declared, requiredPrivateInfos gaps, privacy-authorization chain, permission copy, silent failure points, per-package weight and unreferenced assets.",
@@ -9,13 +9,49 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "lib", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
-  "scripts": { "test": "node --test \"tests/*.test.mjs\"", "report": "node scripts/sample-report.mjs", "report:check": "node scripts/sample-report.mjs --check" },
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
-  "dependencies": { "@deepseek-ai/schemastery": "^3.18.1" },
-  "peerDependencies": { "@deepseek-ai/dsh-tools": ">=0.1.0-rc.7" },
-  "peerDependenciesMeta": { "@deepseek-ai/dsh-tools": { "optional": true } },
-  "keywords": ["dsh-plugin", "wechat", "miniapp", "privacy", "audit"],
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "report": "node scripts/sample-report.mjs",
+    "report:check": "node scripts/sample-report.mjs --check"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.1.0-rc.7"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "wechat",
+    "miniapp",
+    "privacy",
+    "audit"
+  ],
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/Lee2277-t/dsh-miniapp-audit.git" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lee2277-t/dsh-miniapp-audit.git"
+  },
+  "engines": {
+    "dsh": ">=0.2.1-0"
+  }
 }

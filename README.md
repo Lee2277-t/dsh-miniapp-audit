@@ -1,5 +1,7 @@
 # dsh-miniapp-audit
 
+**中文** · [English](README.en.md)
+
 [![ci](https://github.com/Lee2277-t/dsh-miniapp-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/Lee2277-t/dsh-miniapp-audit/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 

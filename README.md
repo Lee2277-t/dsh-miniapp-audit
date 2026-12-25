@@ -1,9 +1,11 @@
-# dsh-miniapp-audit
+# miniapp-audit
 
 **中文** · [English](README.en.md)
 
-[![ci](https://github.com/Lee2277-t/dsh-miniapp-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/Lee2277-t/dsh-miniapp-audit/actions/workflows/ci.yml)
+[![ci](https://github.com/Lee2277-t/miniapp-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/Lee2277-t/miniapp-audit/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+> 原名 `dsh-miniapp-audit`（npm 包名 `dsh-miniapp-audit` 保持兼容，旧 GitHub 地址自动 301 跳转）。现已内置全宿主通用 stdio MCP 服务（`bin/mcp-server.mjs` + `server.json`），可直接接入 Antigravity / Claude Code / Codex / Cursor / OpenCode / Windsurf / Cline / DSH。
 
 微信小程序提交审核之前，先把能机器查的部分查一遍：隐私接口与后台声明是否对得上、
 `requiredPrivateInfos` 是否漏项、授权链路（`__usePrivacyCheck__` / `onNeedPrivacyAuthorization`）
@@ -13,11 +15,26 @@
 **[检查项与已知误报](docs/checks.md)**：每条规则的依据、误报边界、覆盖程度 ｜
 **[30 秒上手](#30-秒上手)**
 
+## 全宿主 MCP 接入
+
+```json
+{
+  "mcpServers": {
+    "miniapp-audit": {
+      "command": "node",
+      "args": ["/path/to/miniapp-audit/bin/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+兼容 stdio JSON-RPC 2.0（NDJSON 与 `Content-Length` 双帧格式），暴露 `miniapp_release_check`、`miniapp_privacy_scan`、`miniapp_asset_audit`。
+
 ## 30 秒上手
 
 ```bash
 # 1. 装进当前 DSH profile
-dsh plugin add github:Lee2277-t/dsh-miniapp-audit
+dsh plugin add github:Lee2277-t/miniapp-audit
 ```
 
 ```text

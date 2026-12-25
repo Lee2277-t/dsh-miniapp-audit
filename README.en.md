@@ -1,8 +1,10 @@
-# dsh-miniapp-audit
+# miniapp-audit
 
 [中文说明](README.md) · **English** · [Sample Report](docs/sample-report.md)
 
-DeepSeek Harness (DSH) plugin for pre-submission checks on **WeChat Mini Programs**: privacy API vs. declaration alignment, `requiredPrivateInfos` gaps, `__usePrivacyCheck__` / `onNeedPrivacyAuthorization` wiring, location permission copy, silent-failure spots, main/sub-package sizes, and unreferenced assets.
+> Formerly `dsh-miniapp-audit` (npm package name `dsh-miniapp-audit` is preserved for compatibility; GitHub redirects the old URL automatically).
+
+Universal **WeChat Mini Program** pre-submission auditor (works across **all AI harnesses** via stdio MCP + DeepSeek Harness plugin): privacy API vs. declaration alignment, `requiredPrivateInfos` gaps, `__usePrivacyCheck__` / `onNeedPrivacyAuthorization` wiring, location permission copy, silent-failure spots, main/sub-package sizes, and unreferenced assets.
 
 ## Tools
 
@@ -12,10 +14,23 @@ DeepSeek Harness (DSH) plugin for pre-submission checks on **WeChat Mini Program
 
 Includes a runnable demo project at [`examples/miniapp-demo`](examples/miniapp-demo).
 
-## Install
+## Universal MCP Server (Antigravity / Claude Code / Codex / Cursor / OpenCode / DSH)
+
+```json
+{
+  "mcpServers": {
+    "miniapp-audit": {
+      "command": "node",
+      "args": ["/path/to/miniapp-audit/bin/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+## DSH Plugin Install
 
 ```bash
-dsh plugin add github:Lee2277-t/dsh-miniapp-audit
+dsh plugin add github:Lee2277-t/miniapp-audit
 ```
 
 ## License

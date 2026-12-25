@@ -1,0 +1,11 @@
+# miniapp-audit
+
+> Zero-dependency WeChat Mini Program pre-submission auditor (formerly `dsh-miniapp-audit`, npm name `dsh-miniapp-audit` preserved). Works across **all AI harnesses** via its universal stdio MCP server (`bin/mcp-server.mjs`) and as a DeepSeek Harness (DSH) plugin.
+
+## Entrypoints
+
+- **Universal MCP Server (Antigravity / Claude Code / Codex / Cursor / OpenCode / Windsurf / Cline / DSH)**: `node bin/mcp-server.mjs`
+  - Supports stdio JSON-RPC 2.0 (NDJSON and `Content-Length` framing).
+  - Exposes `miniapp_release_check`, `miniapp_privacy_scan`, and `miniapp_asset_audit`.
+- **DSH Plugin**: `dsh plugin add github:Lee2277-t/miniapp-audit`
+- **Tests**: `node --test "tests/*.test.mjs"`

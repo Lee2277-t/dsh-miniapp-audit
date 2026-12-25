@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lee2277-t/miniapp-audit",
+  "description": "Zero-dependency WeChat Mini Program pre-submission auditor (privacy APIs, permissions, assets) via universal stdio MCP & DSH.",
+  "version": "1.2.0",
+  "repository": { "url": "https://github.com/Lee2277-t/miniapp-audit", "source": "github" },
+  "packages": [{ "registryType": "npm", "identifier": "@lee2277/dsh-miniapp-audit", "version": "1.2.0", "transport": { "type": "stdio" } }]
+}
